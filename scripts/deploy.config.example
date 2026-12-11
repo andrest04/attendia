@@ -33,5 +33,8 @@ RECORDING_DOWNLOAD_SECRET=
 APPWRITE_ENDPOINT=
 APPWRITE_PROJECT_ID=
 APPWRITE_API_KEY=
+# Optional. Leave empty to keep avatars in the resources bucket (Appwrite's Free plan
+# allows one bucket per project). That bucket needs "File level security" enabled so
+# the avatars' per-file public read works.
 APPWRITE_AVATARS_BUCKET_ID=
 APPWRITE_RESOURCES_BUCKET_ID=

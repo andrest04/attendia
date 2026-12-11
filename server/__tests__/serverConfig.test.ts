@@ -37,6 +37,19 @@ describe('loadServerConfig', () => {
     expect(config.gotenbergUrl).toBe('http://gotenberg.test');
     expect(config.appwrite.avatarsBucketId).toBe('avatars');
   });
+
+  it('puts avatars in the resources bucket when no avatars bucket is configured', () => {
+    for (const avatarsBucket of [undefined, '']) {
+      const config = loadServerConfig({
+        RECORDING_DOWNLOAD_SECRET: 'secret',
+        APPWRITE_AVATARS_BUCKET_ID: avatarsBucket,
+        APPWRITE_RESOURCES_BUCKET_ID: 'resources',
+      });
+
+      expect(config.appwrite.avatarsBucketId).toBe('resources');
+      expect(config.appwrite.resourcesBucketId).toBe('resources');
+    }
+  });
 });
 
 describe('loadServerConfig trust proxy', () => {

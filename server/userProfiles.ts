@@ -97,6 +97,9 @@ export const MAX_AVATAR_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 // multer limits for POST /profile/avatar (any profile may upload — no role gate).
 export const AVATAR_UPLOAD_LIMITS = { fileSize: MAX_AVATAR_FILE_SIZE_BYTES, files: 1, fields: 10 };
 const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/webp']);
+// The stored file name carries an extension because a bucket with "Allowed file
+// extensions" set (the shared resources bucket does) rejects a name without one.
+const AVATAR_EXTENSIONS: { [mimeType: string]: string } = { 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
 function isProfileOwnerRole(data: { [key: string]: any } | undefined): boolean {
   return data?.role === 'teacher' || data?.role === 'student';
@@ -278,7 +281,7 @@ export function createPatchProfileHandler(db: ProfileDatabase): RequestHandler {
 }
 
 // POST /profile/avatar (multipart). Uploads the file to Appwrite Storage (public-read
-// bucket) and stores the resulting view URL + fileId on the profile doc. Same role guard
+// file) and stores the resulting view URL + fileId on the profile doc. Same role guard
 // as the PATCH handler.
 export function createUploadAvatarHandler(db: ProfileDatabase, fileStorage: FileStorage): RequestHandler {
   return async (req, res) => {
@@ -320,7 +323,7 @@ export function createUploadAvatarHandler(db: ProfileDatabase, fileStorage: File
           const stored = await fileStorage.upload({
             buffer: file.buffer,
             contentType: file.mimetype,
-            fileName: `${firebaseUser.uid}-avatar-${Date.now()}`,
+            fileName: `${firebaseUser.uid}-avatar-${Date.now()}.${AVATAR_EXTENSIONS[file.mimetype]}`,
           });
           upload.track(stored.fileId);
 

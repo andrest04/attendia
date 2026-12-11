@@ -110,9 +110,10 @@ const recordingRulesEndpoint = createExpressHandler(recordingRulesFunction);
 // that unique name exists.
 const roomExists = createRoomExists(twilioClient);
 
-// Appwrite Storage singletons: avatars (public-read, so the returned view URL can be
-// used straight in an <img src>) and resources (private — content only leaves through
-// the authenticated server download route). See appwriteFileStorage.ts.
+// Appwrite Storage singletons: avatars (public-read files, so the returned view URL can
+// be used straight in an <img src>) and resources (private — content only leaves through
+// the authenticated server download route). Same bucket unless
+// APPWRITE_AVATARS_BUCKET_ID is set. See serverConfig.ts.
 const { avatars: avatarStorage, resources: resourceStorage } = createAppwriteBuckets(config.appwrite, createAppwriteFileStorage);
 
 // A teacher-suffixed identity must be backed by a teacher profile, and a teacher's token

@@ -411,7 +411,7 @@ describe('createUploadAvatarHandler', () => {
     expect(upload).toHaveBeenCalledWith({
       buffer: file.buffer,
       contentType: 'image/jpeg',
-      fileName: expect.stringContaining('uid-1-avatar-'),
+      fileName: expect.stringMatching(/^uid-1-avatar-\d+\.jpg$/),
     });
     expect(set).toHaveBeenCalledWith(
       { avatarUrl: 'https://appwrite.example/avatar-file-1', avatarFileId: 'avatar-file-1', avatarRemoved: false },
