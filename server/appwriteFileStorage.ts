@@ -8,11 +8,12 @@ import { FileStorage, StoredFile, UploadedFilePayload } from './fileStorage';
  * FileStorage port in fileStorage.ts, so swapping storage backends — or faking one in
  * tests — never touches handler code.
  *
- * Two buckets are wired up in index.ts from this one factory: the avatars bucket
- * (publicRead: true — uploads get Permission.read(Role.any()) and the returned url is
- * a direct Appwrite "view" URL usable straight in an <img src>) and the resources
- * bucket (publicRead: false — no bucket permissions are granted, so `url` is always ''
- * and the only way to read a file back is server-side via download()).
+ * Two storages are wired up in index.ts from this one factory, by default on the same
+ * bucket (see createAppwriteBuckets): avatars (publicRead: true — uploads get
+ * Permission.read(Role.any()) and the returned url is a direct Appwrite "view" URL usable
+ * straight in an <img src>; needs "File level security" on the bucket) and resources
+ * (publicRead: false — no file permissions are granted, so `url` is always '' and the
+ * only way to read a file back is server-side via download()).
  */
 
 export interface AppwriteFileStorageOptions {

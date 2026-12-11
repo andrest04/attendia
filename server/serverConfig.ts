@@ -48,7 +48,10 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
       endpoint: env.APPWRITE_ENDPOINT,
       projectId: env.APPWRITE_PROJECT_ID,
       apiKey: env.APPWRITE_API_KEY,
-      avatarsBucketId: env.APPWRITE_AVATARS_BUCKET_ID,
+      // Optional: without it, avatars go to the resources bucket (Appwrite's Free plan
+      // allows one bucket per project). `||` rather than `??` because deploy.sh passes an
+      // empty string when the variable is unset in deploy.config.
+      avatarsBucketId: env.APPWRITE_AVATARS_BUCKET_ID || env.APPWRITE_RESOURCES_BUCKET_ID,
       resourcesBucketId: env.APPWRITE_RESOURCES_BUCKET_ID,
     },
     gotenbergUrl: env.GOTENBERG_URL,
@@ -67,10 +70,14 @@ function parseTrustProxyHops(value: string | undefined): number | undefined {
 }
 
 /**
- * The two Appwrite buckets: avatars (public-read, so the returned view URL can be used
+ * The two Appwrite storages: avatars (public-read, so the returned view URL can be used
  * straight in an <img src>) and resources (private — content only leaves through the
  * authenticated server download route). They share endpoint/project/key and differ only
- * in bucket and read permission. The storage factory is injected so this module never
+ * in bucket and read permission. Both may point at the SAME bucket (the default when
+ * APPWRITE_AVATARS_BUCKET_ID is unset): avatars then rely on their per-file
+ * Permission.read(Role.any()), which only works when that bucket has "File level
+ * security" enabled, and resources stay private because they get no file permissions
+ * and the bucket grants none. The storage factory is injected so this module never
  * loads the Appwrite SDK itself. Missing values pass through unchanged, exactly as
  * before: the failure surfaces on first use, not at boot.
  */
